@@ -30,29 +30,16 @@
 
 | 假实现 | 用途 | 替换计划 |
 |--------|------|----------|
-| `--use_random_weights`（随机权重推理） | 打通 UDS 采集链路，不依赖真实权重 | 链路验证通过后替换为 150M 真权重（计划第 4~5 天） |
+| `--use_random_weights`（随机权重推理） | ~~打通 UDS 采集链路~~；现作对照/调试（与真权重输出比对） | 150M 真权重已上岗（2026-08-22，冒烟 300 帧 ok=300）；随机权重保留作对照 |
 | `--model_records_path`（服务端旁路 JSONL） | 交叉验证客户端采集结果 | 保留，与客户端输出比对使用 |
 
 > 标注原则：凡仍在使用的假实现，必须在本文档与《接口约定》中保持标明；替换真实实现后即删除对应条目。
 
 ## 待决问题列表
 
-1. gated tokenizer（Gemma）加载 smoke 测试：token 已获，tokenizer 文件已下载完整（`.hf_dl/embeddinggemma-300M/`），待服务器加载验证（需先重建连接参数，见 4）。
+1. gated tokenizer（Gemma）加载 smoke 测试：tokenizer 文件已下载完整（`.hf_dl/embeddinggemma-300M/`），待服务器加载验证（仅扩展 B 文本指令模式需要；纯视觉模式 `text_tokenizer_name: null` 不加载）。
 2. ~~采集客户端 ↔ 评测脚本的 JSONL 字段名~~：**已定稿**（2026-08-21），见《接口约定》§3，已同步 `scripts/collect_predictions.py`。
-3. 200 帧隔离测试集的具体划分规则与重叠校验方式：待第 4 天落地。
-4. `docs/server-info.md`（服务器连接参数）当前**缺失，需重建**，重建后才能进行服务器端 smoke 测试与后续部署。
+3. ~~200 帧隔离测试集划分规则与重叠校验~~：**已落地**（2026-08-22），`scripts/holdout_split.py` 按视频切 train/holdout + 重叠校验（防跨集泄漏）。
+4. ~~`docs/server-info.md` 重建~~：**已完成**（2026-08-22），本地查阅，已被 `.gitignore` 忽略不入库。
 
-## 当天计划（2026-08-21）
 
-**今日已完成**：
-1. 《接口约定》**定稿**：按官方源码核实 UDS 线协议（`/tmp/uds.recap`、`[4B LE len][proto]`）、动作空间口径（键盘 20 类 / 鼠标 **23/17 bin**，y 由 16 修正为 17）、`Frame.data` 为 raw RGB HWC；新增客户端参数表；JSONL 字段定稿。
-2. 编写 `scripts/collect_predictions.py`（UDS 采集客户端）：读取 toy proto + 同级 `192x192.mp4` → 逐帧发 `Frame` 收 `Action` → 写 `predictions.jsonl`；含单帧超时、断连重连、失败帧 `error` 记录、`--seed` 可复现；本机语法校验通过。
-3. 150M 权重（2.05GB）与 Gemma tokenizer 均已下载完整（`.hf_dl/` 中转）。
-
-**待完成（需服务器连接参数）**：
-4. 重建 `docs/server-info.md`，上传客户端与权重到 a100-1，以 `--use_random_weights` 跑通采集链路；完成 tokenizer 加载 smoke 测试。
-5. 更新本备忘并推送仓库。
-
-**验收标准**：随机权重下完整跑通「toy 数据 → Frame → Action → JSONL」链路；JSONL 字段与《接口约定》§3 一致；tokenizer 加载无报错。
-
-> 本小节仅服务当日，过期即清理。
