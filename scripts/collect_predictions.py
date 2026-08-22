@@ -98,6 +98,22 @@ def find_examples(root: str, video_name: str):
     return examples
 
 
+def _to_hwc(video):
+    """Normalize a decoded video tensor to (T, H, W, C) uint8 (HWC frames).
+
+    torchvision 0.22+ 弃用 output_format 后可能返回 (T, C, H, W)；torchcodec
+    各版本帧布局不一（可能 (C, H, W) 或 (H, W, C)）。统一转成 HWC：推理服务按
+    view(height, width, 3) 解析 Frame.data（见 unix_socket_server.py 核对记录）。
+    """
+    import torch
+
+    if video.dim() == 4 and video.shape[1] == 3 and video.shape[3] != 3:
+        video = video.permute(0, 2, 3, 1).contiguous()
+    if video.dtype != torch.uint8:
+        video = video.to(torch.uint8)
+    return video
+
+
 def load_video_tensor(path: str):
     """Decode a video into a uint8 RGB tensor [T, H, W, 3].
 
@@ -109,20 +125,14 @@ def load_video_tensor(path: str):
         import torchvision.io as tvi
 
         video, _audio, _meta = tvi.read_video(path, pts_unit="sec")
-        # torchvision 0.22+ 弃用了 output_format 参数，可能返回 (T, C, H, W)；
-        # 统一转成 (T, H, W, C) 以便逐帧 HWC 发送给推理服务。
-        if video.dim() == 4 and video.shape[1] == 3 and video.shape[3] != 3:
-            video = video.permute(0, 2, 3, 1).contiguous()
-        if video.dtype != torch.uint8:
-            video = video.to(torch.uint8)
-        return video
+        return _to_hwc(video)
     except Exception as exc:  # noqa: BLE001
         try:
             import torch
             from torchcodec.decoders import VideoDecoder
 
             decoder = VideoDecoder(path, device="cpu")
-            return torch.stack([torch.as_tensor(frame) for frame in decoder])
+            return _to_hwc(torch.stack([torch.as_tensor(frame) for frame in decoder]))
         except Exception as exc2:  # noqa: BLE001
             print(
                 f"[warn] cannot decode {path}: torchvision: {exc}; "
