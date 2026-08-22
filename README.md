@@ -24,6 +24,7 @@
 ├── scripts/                     # 自研脚本（面向 GPU 服务器，Linux/bash）
 │   ├── collect_predictions.py   # UDS 采集客户端：逐帧发 Frame 收 Action，落盘 JSONL
 │   ├── evaluate.py              # 评测：预测 vs 标注对齐，键盘一致率 + 鼠标皮尔逊
+│   ├── holdout_split.py         # 划分隔离测试集：按视频切 train/holdout + 重叠校验
 │   ├── 150M_random_test.yaml    # 纯视觉推理配置（null tokenizer，免 gated 下载）
 │   ├── day2_setup.sh            # 第 2 天：服务器系统包 + uv + 克隆官方仓库
 │   └── day2_server_setup.sh     # 第 2 天：完整服务器初始化脚本
@@ -78,6 +79,10 @@ uv run python scripts/collect_predictions.py \
   --dataset dataset --uds-path /tmp/uds.recap \
   --output predictions/smoke.jsonl --max-videos 1 --max-frames 10
 
+# 4.5)（可选）划分隔离测试集：按视频切 train/holdout（默认 holdout 1 个；--ratio 按比例）
+# 注意：--dataset 需指向含 <uuid>/ 子目录的直接父级（toy 数据在 dataset/dataset/）
+uv run python scripts/holdout_split.py --dataset dataset/dataset --output holdout_split.json --ratio 0.2 --seed 42
+
 # 5) 全量采集 + 评测
 uv run python scripts/collect_predictions.py \
   --dataset dataset --uds-path /tmp/uds.recap --output predictions/predictions_full.jsonl
@@ -121,5 +126,5 @@ uv run python scripts/download_checkpoints.py 150M
 - [x] 第 2 天：方案组成与技术选型（见 `docs/02-第2日实验报告.md`）；本地 Git 仓库初始化并推送远端；环境脚本就绪
   - 关键结论：推理为 UDS 服务（需自研采集客户端）；鼠标位移离散化为 bin 后采样解码（评测对象为解码后位移）；数据源 `elefantai/p2p-toy-examples`、权重源 `guaguaa/open-p2p`
 - [x] 第 3 天：UDS 采集客户端 + 服务器环境执行 + 接口约定（见 `docs/03-第3日实验报告.md`、`docs/API_CONTRACT.md`）；真实权重冒烟 300 帧 ok=300
-- [ ] 第 4 天：工程起步（README 启动说明、.gitignore、审查纪要、小步提交）
+- [x] 第 4 天：工程起步（README 启动说明、.gitignore 四类忽略、审查纪要、小步提交）；150M 真权重冒烟 300 帧 ok=300；UDS 接口三方对照审查通过
 - [ ] 第 5~9 天：见计划表（对照录屏在第 5 天）
