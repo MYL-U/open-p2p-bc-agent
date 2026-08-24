@@ -23,7 +23,7 @@
 | 1. 数据加载 | toy 子集 `VideoAnnotation`（protobuf） | 见《接口约定》§2 |
 | 2. 推理服务 | `elefant/policy_model/inference.py`（Unix Domain Socket 服务） | 见《接口约定》§1 |
 | 3. 预测采集 | 自研 `scripts/collect_predictions.py`（UDS 客户端） | 见《接口约定》§1、§3 |
-| 4. 评测 | 自研 `scripts/evaluate.py` | 见《接口约定》§4 |
+| 4. 评测 | 自研 `scripts/evaluate.py`（支持 `--video-ids` holdout 过滤，2026-08-24 加） | 见《接口约定》§4 |
 | 5. 对照呈现 | 读 toy 标注 + 预测逐帧对齐（不用官方 playback：不支持 unknown action） | 指标口径见第 1 日报告 |
 
 ## 临时假实现边界
@@ -41,5 +41,18 @@
 2. ~~采集客户端 ↔ 评测脚本的 JSONL 字段名~~：**已定稿**（2026-08-21），见《接口约定》§3，已同步 `scripts/collect_predictions.py`。
 3. ~~200 帧隔离测试集划分规则与重叠校验~~：**已落地**（2026-08-22），`scripts/holdout_split.py` 按视频切 train/holdout + 重叠校验（防跨集泄漏）。
 4. ~~`docs/server-info.md` 重建~~：**已完成**（2026-08-22），本地查阅，已被 `.gitignore` 忽略不入库。
+
+## Harness 约束套件（2026-08-24 建立）
+
+所有改动须遵循 `docs/HARNESS.md`（对组员与 AI 助手同时生效）：
+- **允许改**：`scripts/` 自研脚本、`docs/` 当日文档、`README.md` 自研小节、`metrics_*` 新命名产物、服务器对应路径。
+- **禁止动**：官方源码（`elefant/` 等，只读）、`dataset/`、`checkpoints/`、历史评测产物、git 历史与配置、密钥凭据、`.codebuddy/`。
+- **算做完**：范围/语法/自测/合规/入库/同步 6 项核对，结果记入当日报告。
+
+## D6 里程碑（2026-08-24）
+
+- Harness 约束套件入库：`docs/HARNESS.md`，两块工作（holdout 评测接入、指标独立复算）均在其划定范围内完成并过 6 项核对。
+- `evaluate.py` 支持 `--video-ids`，评测可隔离 holdout；新增 `scripts/recompute_check.py`（不 import `evaluate.py`、纯 Python 皮尔逊）独立复算。
+- 隔离评测结论：holdout（未见过视频）键盘 30.27% < train 34.76%，鼠标 ρx 由正转负（0.0233→-0.0339），符合泛化预期；全量 43176 帧独立复算与 `metrics_full.json` 全字段 diff=0（PASS）。
 
 
