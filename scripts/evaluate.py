@@ -49,6 +49,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
                    help="metrics JSON output path (default: metrics/metrics.json)")
     p.add_argument("--per-video", action="store_true",
                    help="also emit per-video metric breakdown")
+    p.add_argument("--video-ids", nargs="*", default=None,
+                   help="only evaluate rows for these video_id values (e.g. holdout split)")
     return p
 
 
@@ -181,6 +183,8 @@ def main(argv=None) -> int:
 
     for rec in rows:
         vid = rec.get("video_id")
+        if args.video_ids is not None and vid not in args.video_ids:
+            continue
         if vid not in ann_index:
             stats["skipped_no_annotation"] += 1
             continue
@@ -244,6 +248,8 @@ def main(argv=None) -> int:
         "mouse_pearson_y": pearson_r(dys, lys) if mf else None,
         "mouse_frames": mf,
     }
+    if args.video_ids is not None:
+        metrics["evaluated_videos"] = sorted(args.video_ids)
     if args.per_video:
         metrics["per_video"] = {
             vid: {
