@@ -74,6 +74,18 @@
 - **审查问题**：服务器采集脚本为 8-21 旧版（torchcodec 回退分支缺 HWC 修正）→ 同步核对拦住，备份 `/tmp/collect_predictions.srv.bak` 后同步本机版；遗留随机权重服务进程（监听 `/tmp/uds.rand`）→ 清理，主服务（`/tmp/uds.recap`）不受影响；`ss -lx` 漏报 unix socket → 用 `/proc/net/unix` + `connect()` 交叉验证定位监听者；`uv` 不在 PATH → 改用绝对路径 `/root/.local/bin/uv`。
 - **遗留事项**：T3 录屏与 T4 回归对照表（D8）；fps_test 改动（10_000→5）说明待评审，备份在 `/tmp/inference.py.bak` 可还原。
 
+## 2026-08-25（D8）验证与交付准备
+
+- **模块**：交付收口
+- **负责人**：本人（独立完成）
+- **计划摘要**：课程 08「验证与交付准备」——回归并清零重要缺陷、启动/停止/回退演练、他人可跟做启动说明（05-演示说明）、验收自测表、审查与安全清单；T3 录屏台本；T4 他人视角复跑。
+- **自测命令与结果**：
+  - 回归 TC-0~TC-A 8 条全过；`metrics_d8.json` 与 `metrics_full.json` 逐项一致（键盘 0.32805、ρx 0.01044、ρy 0.02301）；
+  - 停止演练 stopped-clean、socket-removed、进程清零；回退演练 `cp /tmp/inference.py.bak` 后 diff 干净、恢复 `fps_test(5)` 后 py_compile 通过；
+  - 故障预演：残留 socket → `ConnectionRefusedError` rc=1（与 05-演示说明失败检查一致）。
+- **审查问题**：05-演示说明第 1 步 config 路径错误（`scripts/` → `config/policy_model/`）→ 交付演练捕获，已修复并补充失败检查；fps_test 评审结论=保留 5（实测 FPS test 0.87s vs 原版 1 万帧约 35 分钟，diff 仅一处、备份可还原）；日志 asyncio PermissionError 为已知非致命现象（冒烟实证可用）；harness 新增「服务进程核对」规则（含排除 `pgrep` 自匹配）。
+- **遗留事项**：T6 结课大报告（D9，≥3000 字）；演示录屏本机留存不入库。
+
 ## 每日模板（自 D7 起沿用）
 
 ```markdown
