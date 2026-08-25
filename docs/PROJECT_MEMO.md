@@ -55,4 +55,9 @@
 - `evaluate.py` 支持 `--video-ids`，评测可隔离 holdout；新增 `scripts/recompute_check.py`（不 import `evaluate.py`、纯 Python 皮尔逊）独立复算。
 - 隔离评测结论：holdout（未见过视频）键盘 30.27% < train 34.76%，鼠标 ρx 由正转负（0.0233→-0.0339），符合泛化预期；全量 43176 帧独立复算与 `metrics_full.json` 全字段 diff=0（PASS）。
 
+## 开发日志（2026-08-25 建立）
+
+按日记录见 `docs/DEV_LOG.md`（字段：日期、模块、负责人、计划摘要、自测命令与结果、审查问题、遗留事项），便于第 7 天联调与第 9 天结课回溯。
+**同步规则**：接口或技术栈有变，当天同步更新本备忘。
+
 
