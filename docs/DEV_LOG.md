@@ -62,6 +62,18 @@
 - **审查问题**：复算初版 `valid_frames` 嵌套读取误报 FAIL → 修复后 PASS；push 连 GitHub 被重置 → 网络恢复后成功推送。
 - **遗留事项**：T5 全链路通检（D7）、T3 录屏与 T4 回归对照表（D8）、T6 结课报告（D9）。
 
+## 2026-08-25（D7）贯通验证与排错
+
+- **模块**：联调通检
+- **负责人**：本人（独立完成）
+- **计划摘要**：按第 5 天工作流程 0–6 步全链路通检（主路径 7 条 + 异常 1 条）；对照《接口约定》核对脚本参数一致性；排错记录五要素 + 故障层次判断；写清 harness 是否拦住出错。
+- **自测命令与结果**：
+  - TC-0~TC-A 全部通过；异常用例（连接不存在的 socket）`FileNotFoundError`、退出码 1（符合接口约定）；
+  - 冒烟采集 10 帧 `ok:10, failed:0`；`evaluate.py` 全量回归 valid=43176、键盘 32.81%（14164 帧）、鼠标 ρx 0.0104/ρy 0.0230，与 `metrics_full.json` 逐项一致；预测 43176 行、对照图 12 张在位；
+  - `collect_predictions.py` 同步后 MD5 本机=服务器一致（bb20c1a4），冒烟回归通过。
+- **审查问题**：服务器采集脚本为 8-21 旧版（torchcodec 回退分支缺 HWC 修正）→ 同步核对拦住，备份 `/tmp/collect_predictions.srv.bak` 后同步本机版；遗留随机权重服务进程（监听 `/tmp/uds.rand`）→ 清理，主服务（`/tmp/uds.recap`）不受影响；`ss -lx` 漏报 unix socket → 用 `/proc/net/unix` + `connect()` 交叉验证定位监听者；`uv` 不在 PATH → 改用绝对路径 `/root/.local/bin/uv`。
+- **遗留事项**：T3 录屏与 T4 回归对照表（D8）；fps_test 改动（10_000→5）说明待评审，备份在 `/tmp/inference.py.bak` 可还原。
+
 ## 每日模板（自 D7 起沿用）
 
 ```markdown

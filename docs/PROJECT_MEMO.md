@@ -55,6 +55,12 @@
 - `evaluate.py` 支持 `--video-ids`，评测可隔离 holdout；新增 `scripts/recompute_check.py`（不 import `evaluate.py`、纯 Python 皮尔逊）独立复算。
 - 隔离评测结论：holdout（未见过视频）键盘 30.27% < train 34.76%，鼠标 ρx 由正转负（0.0233→-0.0339），符合泛化预期；全量 43176 帧独立复算与 `metrics_full.json` 全字段 diff=0（PASS）。
 
+## D7 里程碑（2026-08-25）
+
+- 全链路通检通过（TC-0~TC-A）：服务启动、冒烟/全量采集、评测回归、对照图、异常路径全部 PASS，数字与 `metrics_full.json` 一致。
+- 同步核对发现并修复：服务器 `collect_predictions.py` 为 8-21 旧版（torchcodec 回退缺 HWC 修正），已备份并同步本机版，冒烟回归通过。
+- 环境清理：遗留随机权重服务进程（监听 `/tmp/uds.rand`）已移除；真实权重服务（PID 5663）监听 `/tmp/uds.recap`，供 D8 录屏使用。
+
 ## 开发日志（2026-08-25 建立）
 
 按日记录见 `docs/DEV_LOG.md`（字段：日期、模块、负责人、计划摘要、自测命令与结果、审查问题、遗留事项），便于第 7 天联调与第 9 天结课回溯。
