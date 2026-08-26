@@ -83,9 +83,18 @@ uv run python scripts/collect_predictions.py \
 # 注意：--dataset 需指向含 <uuid>/ 子目录的直接父级（toy 数据在 dataset/dataset/）
 uv run python scripts/holdout_split.py --dataset dataset/dataset --output holdout_split.json --ratio 0.2 --seed 42
 
-# 5) 全量采集 + 评测
-uv run python scripts/collect_predictions.py \
-  --dataset dataset --uds-path /tmp/uds.recap --output predictions/predictions_full.jsonl
+# 5) 全量采集（约 2.5h 长任务，必须 nohup 后台执行）+ 评测
+# ⚠ 不要用带超时（如 180s）的 SSH 工具前台跑：超时只是本地断开、服务器进程仍在运行，
+#   误以为失败而重复执行会造成多进程并发写同一 JSONL、数据损坏。
+nohup /root/.local/bin/uv run python scripts/collect_predictions.py \
+  --dataset dataset --uds-path /tmp/uds.recap \
+  --output predictions/predictions_full.jsonl \
+  --seed 42 > collect_full.log 2>&1 &
+# 期间用短命令轮询进度（看到行数增长即可）：
+wc -l predictions/predictions_full.jsonl   # 目标 43176
+pgrep -af collect_predictions.py           # 应恰有一个采集进程
+tail collect_full.log
+# 采集完成后评测（1–3 分钟内，可前台执行；超时则同样改 nohup + 轮询）
 uv run python scripts/evaluate.py \
   --predictions predictions/predictions_full.jsonl \
   --dataset dataset --output metrics/metrics.json --per-video
