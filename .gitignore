@@ -59,3 +59,5 @@ metrics*.json
 *.mp4
 *.proto
 .hf_dl/
+# 本地演示稿构建目录（生成脚本与中间产物，不入库；交付物见 docs/）
+.pptbuild/
