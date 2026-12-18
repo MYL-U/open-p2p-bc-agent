@@ -16,10 +16,14 @@
 .
 ├── README.md                    # 本文件：概览、部署/运行说明、9 天计划、约定
 ├── docs/                        # 每日实验报告（01 起编号）+ 约定文档
-│   ├── NN-第N日实验报告.md       # 每日报告（结构对齐指导书 6.1）
+│   ├── 202500201044-马毅林-实践报告NN-主题.md  # 每日报告（01~09，结构对齐指导书 6.1）
 │   ├── 00-立项书.md             # 立项书（背景/范围/主路径/里程碑/验收/风险）
 │   ├── 00-需求规格.md           # 需求规格说明书（FR/NFR 全满足）
 │   ├── 04-CUDA故障诊断报告.md    # CUDA 故障根因与修复记录
+│   ├── 05-演示说明.md           # 0–6 步复跑说明 + 一键/少量帧脚本用法
+│   ├── 12-结课汇报逐页讲稿.md    # 17 页演示稿逐页口播稿
+│   ├── DEV_LOG.md               # 按日开发日志
+│   ├── HARNESS.md               # 仓库约束套件（白名单/黑名单/6 项核对）
 │   ├── PROJECT_MEMO.md          # 项目备忘（稳定约定 + 当天计划，见课程 03）
 │   ├── API_CONTRACT.md          # 接口约定（UDS / JSONL / 评测）
 │   └── server-info.md           # 服务器信息（IP/端口；本地查阅，被 .gitignore 忽略不入库）
@@ -27,13 +31,16 @@
 │   ├── collect_predictions.py   # UDS 采集客户端：逐帧发 Frame 收 Action，落盘 JSONL
 │   ├── evaluate.py              # 评测：预测 vs 标注对齐，键盘一致率 + 鼠标皮尔逊
 │   ├── holdout_split.py         # 划分隔离测试集：按视频切 train/holdout + 重叠校验
+│   ├── quick_demo.sh            # 少量帧快速演示：起服务→采集→评测→出图（指标无统计意义）
+│   ├── refine_predictions.py    # 预测侧短持续按键抑制（仅改 pred_keyboard）
+│   ├── run_refine.sh            # 一键 refine + baseline/refined 双侧评测对比
 │   ├── 150M_random_test.yaml    # 纯视觉推理配置（null tokenizer，免 gated 下载）
 │   ├── day2_setup.sh            # 第 2 天：服务器系统包 + uv + 克隆官方仓库
 │   └── day2_server_setup.sh     # 第 2 天：完整服务器初始化脚本
 └── .gitignore                   # 忽略规则（依赖/敏感信息/产物/实验数据），逐条说明见第 4 日报告
 ```
 
-约定：`docs/` 下每日报告按 `NN-标题.md` 编号；`scripts/` 内脚本面向 GPU 服务器（Linux/bash），本地仅维护文档与脚本。
+约定：`docs/` 下每日报告按 `202500201044-马毅林-实践报告NN-主题.md` 编号；`scripts/` 内脚本面向 GPU 服务器（Linux/bash），本地仅维护文档与脚本。
 
 ## 课内交付边界（核心）
 
